@@ -16,5 +16,3 @@ for i,r in sorted(rows.items()):
 print(len(L),dict(c),miss,sum(1 for x in L if not x[5]))
 open(out+'/units.json','w',encoding='utf-8').write('[\n'+',\n'.join(json.dumps(x,ensure_ascii=False,separators=(',',':')) for x in L)+'\n]\n')
 json.dump({'tags':TAGS,'series':ser},open(out+'/meta.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
-import runpy,pathlib
-runpy.run_path(str(pathlib.Path(out)/'prepare_ur_images.py'),run_name='__main__')

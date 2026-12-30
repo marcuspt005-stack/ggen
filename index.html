@@ -24,7 +24,6 @@ small,.mut{color:var(--mut);font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
 .card{border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
 .top{display:flex;gap:12px;padding:12px;background:var(--soft)}.top svg{width:68px;height:68px;flex:none}
-.unit-art{display:block;width:108px;height:108px;flex:none;object-fit:contain;object-position:center}.top>div{flex:1;overflow-wrap:anywhere}td.name .unit-art{display:inline-block;width:56px;height:56px;vertical-align:middle;margin-right:10px}#dlg .unit-art{width:160px;height:160px}@media(max-width:600px){.unit-art{width:88px;height:88px}#dlg .unit-art{width:112px;height:112px}}
 .name{font-weight:800}.open{border:0;background:none;padding:0;min-height:0;text-align:start;font-weight:800;color:var(--link);text-decoration:underline;text-underline-offset:3px}
 .body{padding:12px;display:grid;gap:10px;flex:1;align-content:start}
 .st{display:grid;grid-template-columns:3em 1fr 3.4em;gap:8px;align-items:center;font-size:14px}.st i{height:7px;background:var(--soft)}.st b{display:block;height:100%;background:var(--link)}.st.hi b{background:#23a797}.st span:last-child{text-align:end;font-variant-numeric:tabular-nums}
@@ -39,12 +38,11 @@ textarea{width:100%;height:200px;font:14px/1.5 monospace}
 footer{border-top:1px solid var(--line);padding-block:18px}
 @media(max-width:600px){table{font-size:13px}th,td{padding:8px}h1{font-size:32px}}
 </style></head><body>
-<header><h1>機庫索引</h1><p>543 台 UR 和 SSR 機體，用標籤篩選，分 11 個帳戶記錄收藏</p>
+<header><h1>機庫索引</h1><p>UR 和 SSR 機體，用標籤篩選，分 11 個帳戶記錄收藏</p>
 <nav aria-label="主選單" id="nav"></nav></header>
 <main id="main"></main>
-<footer><small>機體的名稱、標籤和數值來自你提供的資料檔（香港繁中版，2026-12-30）。角色和支援者仍是虛構示範資料。</small></footer>
+<footer><small>非官方的玩家工具，與遊戲公司無關。機體名稱、標籤和數值整理自遊戲資料（香港繁中版，2026-12-30）。角色和支援者分頁是虛構示範資料。</small></footer>
 <div id="tray" hidden></div><dialog id="dlg" aria-label="詳細資料"></dialog>
-<script src="unit-images.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -87,7 +85,7 @@ const ui=Object.assign({f:{},picks:[],team:[],sup:'',draft:''},load('hi-ui',{}))
 const keep=()=>save('hi-ui',ui),fs=()=>ui.f[tab]??=F0(),by=id=>db.find(x=>x.id===id);
 const uniq=a=>[...new Set(a)],opt=(v,l,c)=>`<option value="${esc(v)}"${v===c?' selected':''}>${esc(l)}</option>`;
 const top=x=>TOP[x.kind].reduce((a,b)=>(x.stats[b]??0)>(x.stats[a]??0)?b:a);
-function badge(x){const image=window.UNIT_IMAGES?.[x.id];if(image)return `<img class="unit-art" src="${esc(image.src)}" alt="${esc(image.name)}" loading="lazy" decoding="async" width="108" height="108">`;let h=7;for(const c of x.id+x.name)h=(h*31+c.charCodeAt(0))>>>0;const n=3+h%5,a=h%360,col=['#7c1c2c','#23a797','#c4546a','#33525c'][h%4];
+function badge(x){let h=7;for(const c of x.id+x.name)h=(h*31+c.charCodeAt(0))>>>0;const n=3+h%5,a=h%360,col=['#7c1c2c','#23a797','#c4546a','#33525c'][h%4];
  const poly=(r,k)=>Array.from({length:k},(_,i)=>{const t=(a+i*360/k)*Math.PI/180;return (34+r*Math.cos(t)).toFixed(1)+','+(34+r*Math.sin(t)).toFixed(1)}).join(' ');
  return `<svg viewBox="0 0 68 68" aria-hidden="true"><rect width="68" height="68" rx="5" fill="${col}"/><polygon points="${poly(27,n)}" fill="#fff"/><polygon points="${poly(16,n+1)}" fill="${col}"/><circle cx="34" cy="34" r="6" fill="#74e3d4"/></svg>`}
 function find(){const f=fs(),terms=f.q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -101,7 +99,7 @@ function bars(x){return STATS[x.kind].map(k=>{const m=mx[x.kind+k]??=Math.max(1,
 function list(){const f=fs(),all=find(),l=all.slice(0,lim),K=STATS[tab],more=all.length>lim?`<p><button data-more>顯示更多（還有 ${all.length-lim} 筆）</button></p>`:'';
  $('n').textContent=`共 ${all.length} 筆`;
  $('list').innerHTML=!l.length?'<p>沒有符合的資料。試著減少條件，或按「清除」。</p>':f.view==='grid'?`<div class="grid">${l.map(x=>`<article class="card"><div class="top">${badge(x)}<div><button class="open" data-open="${esc(x.id)}">${esc(x.name)}</button><br><small>${esc(x.rarity)}・${esc(x.role)}<br>${esc(x.series)}</small></div></div><div class="body"><div>${bars(x)}</div>${tagsOf(x)}${pick(x)}</div></article>`).join('')}</div>${more}`
- :`<div class="scroll"><table><thead><tr><th>名稱<th>稀有度<th>類型${K.map(k=>`<th>${k}`).join('')}<th>比較</tr></thead><tbody>${l.map(x=>`<tr><td class="name">${window.UNIT_IMAGES?.[x.id]?badge(x):''}<button class="open" data-open="${esc(x.id)}">${esc(x.name)}</button><td>${esc(x.rarity)}<td>${esc(x.role)}${K.map(k=>`<td>${x.stats[k]??0}`).join('')}<td>${pick(x)}</tr>`).join('')}</tbody></table></div>${more}`}
+ :`<div class="scroll"><table><thead><tr><th>名稱<th>稀有度<th>類型${K.map(k=>`<th>${k}`).join('')}<th>比較</tr></thead><tbody>${l.map(x=>`<tr><td class="name"><button class="open" data-open="${esc(x.id)}">${esc(x.name)}</button><td>${esc(x.rarity)}<td>${esc(x.role)}${K.map(k=>`<td>${x.stats[k]??0}`).join('')}<td>${pick(x)}</tr>`).join('')}</tbody></table></div>${more}`}
 function library(){lim=60;const f=fs(),roles=uniq(db.filter(x=>x.kind===tab).map(x=>x.role)),ser=uniq(db.filter(x=>x.kind===tab).map(x=>x.series));
  $('main').innerHTML=`<div class="bar"><input id="q" type="search" aria-label="搜尋" placeholder="名稱或 ID，可用 作品:、標籤: 或 -排除" value="${esc(f.q)}"><button data-view="grid" aria-pressed="${f.view==='grid'}">卡片</button><button data-view="table" aria-pressed="${f.view==='table'}">表格</button></div>
  <div class="bar">${RAR.map(r=>`<button data-rar="${r}" aria-pressed="${f.rar.includes(r)}">${r}</button>`).join('')}
@@ -162,7 +160,7 @@ async function connect(){const late=setTimeout(()=>{if(!ready){msg='仍在讀取
  const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
  use('sample').then(async s=>{try{if(s&&(await s.limits()).images)sampler=s}catch{}if(tab==='box')shots()});
  const [d,u]=await Promise.all([use('db'),use('user')]);let id=null;try{id=await u?.id()}catch{}
- if(!d||!id){clearTimeout(late);const o=load('hi-box',null);if(o){units=o.units;accts=o.accts}ready=true;msg='目前無法使用雲端儲存，收藏只會存在這個瀏覽器。';if(tab==='box')box();return}
+ if(!d||!id){clearTimeout(late);const o=load('hi-box',null);if(o){units=o.units;accts=o.accts}ready=true;msg='收藏只會存在這個瀏覽器，換裝置或清除瀏覽資料後不會保留。';if(tab==='box')box();return}
  store={db:d,base:'data/users/'+id+'/'};
  d.collection('data/users/'+id).onSnapshot(q=>{clearTimeout(late);const m={};for(const x of q.docs){const v=x.data();if(x.id==='accounts')accts=accts.map((a,i)=>String(v.names?.[i]||a));else m[x.id]={name:String(v.name??''),rarity:String(v.rarity??''),role:String(v.role??''),tags:cleanTags(v.tags),own:{...v.own}}}
   units=m;if(!ready){ready=true;msg='';if(tab==='box')box()}else if(tab==='box'&&!$('dlg').open)boxList()},()=>{clearTimeout(late);msg='讀取收藏失敗，請重新整理。';if(tab==='box')box()})}
@@ -172,13 +170,13 @@ const boxFind=()=>{const f=cf();return boxAll().filter(([,x])=>{if(f.series&&x.s
 function box(){const f=cf();$('main').innerHTML=`<div class="bar"><select id="acct" aria-label="帳戶">${opt('0','全部帳戶',String(f.acct))}${accts.map((a,i)=>opt(String(i+1),`${i+1}. ${a}`,String(f.acct))).join('')}</select><button data-rename ${f.acct&&ready?'':'disabled'}>更改帳戶名稱</button><button data-addunit ${ready?'':'disabled'}>手動新增機體</button></div><p id="msg" role="status">${esc(msg)}</p><div class="drop" id="shots"></div><div id="tagbar"></div><p id="n" class="mut" role="status"></p><div id="boxl"></div>`;shots();boxList()}
 function shots(){const e=$('shots');if(!e)return;const f=cf();
  if(rev.length){e.innerHTML=`<h2>確認辨識結果：${esc(accts[f.acct-1])}</h2><p>已對應到 UR 資料的項目會自動勾選，其餘請看每列的說明。</p>${rev.map((x,i)=>`<div class="rv"><input type="checkbox" id="rc${i}" data-r="${i}" data-f="on" aria-label="加入 ${esc(x.name)}"${x.on?' checked':''}><input id="rn${i}" data-r="${i}" data-f="name" aria-label="名稱" value="${esc(x.name)}"><input id="rq${i}" data-r="${i}" data-f="n" type="number" min="1" max="99" aria-label="數量" value="${x.n}"><input class="tg" id="rt${i}" data-r="${i}" data-f="tags" aria-label="標籤，用逗號分隔" value="${esc(x.tags.join('、'))}">${x.ids?.length>1?`<select class="tg" style="grid-column:2/-1" id="rs${i}" data-r="${i}" data-f="id" aria-label="選擇是哪一台">${x.ids.map(j=>opt(j,`${catIds.get(j).name}・${catIds.get(j).role}・${catIds.get(j).series}・編號 ${j}`,x.id)).join('')}</select>`:''}<small>${{dup:'資料中有兩台同名的 UR，請在上方選對的那一台再勾選。',guess:'AI 表示這台是憑圖像推測，沒有讀到清楚的名稱，請核對後再勾選。',new:'UR 資料中沒有這個名稱，可能是 AI 讀錯字。請改正名稱，否則會新增為自訂機體。'}[x.why]||'已對應到 UR 資料。'}</small></div>`).join('')}<div class="bar" style="margin:12px 0 0"><button class="go" data-saverev>儲存勾選的機體</button><button data-droprev>放棄</button></div>`;return}
- e.innerHTML=busy?`<h2>${esc(busy)}</h2><button data-stop>停止</button>`:`<h2>用截圖登記收藏</h2><p>${!f.acct?'先在上方選一個帳戶，再加入截圖。':!sampler?'AI 辨識目前無法使用。請登入 Claude 後開啟此頁，或先手動新增。':`只辨識 UR 機體，SSR 請在卡片上按帳戶編號手動標記。可一次選多張，也可以直接貼上。截圖要看得到機體名稱，結果會先讓你確認，再存到「${esc(accts[f.acct-1])}」。`}</p><input type="file" id="pics" accept="image/png,image/jpeg,image/webp" multiple aria-label="選擇截圖"${f.acct&&sampler&&ready?'':' disabled'}>`}
+ e.innerHTML=busy?`<h2>${esc(busy)}</h2><button data-stop>停止</button>`:`<h2>用截圖登記收藏</h2><p>${!sampler?'這個公開版本沒有 AI 截圖辨識。請在下方卡片按帳戶編號手動標記。':!f.acct?'先在上方選一個帳戶，再加入截圖。':`只辨識 UR 機體，SSR 請在卡片上按帳戶編號手動標記。可一次選多張，也可以直接貼上。截圖要看得到機體名稱，結果會先讓你確認，再存到「${esc(accts[f.acct-1])}」。`}</p><input type="file" id="pics" accept="image/png,image/jpeg,image/webp" multiple aria-label="選擇截圖"${f.acct&&sampler&&ready?'':' disabled'}>`}
 function boxList(){const e=$('boxl');if(!e)return;const f=cf(),A=boxAll(),all=uniq(A.flatMap(([,x])=>x.tags)).sort((a,b)=>a.localeCompare(b,'zh-Hant'));f.tags=ready&&cat.length?f.tags.filter(t=>all.includes(t)):f.tags;
  if(!$('bq'))$('tagbar').innerHTML=`<div class="bar"><input type="search" id="bq" aria-label="搜尋收藏" placeholder="搜尋機體名稱" value="${esc(f.q)}"><select id="bown" aria-label="擁有狀態">${[['any','全部機體'],['has','已擁有'],['none','未擁有']].map(([v,t])=>opt(v,t,f.own)).join('')}</select><select id="brar" aria-label="稀有度">${opt('','UR 和 SSR',f.rar||'')}${opt('UR','只看 UR',f.rar||'')}${opt('SSR','只看 SSR',f.rar||'')}</select><select id="bser" aria-label="作品">${opt('','所有作品',f.series)}${uniq(A.map(([,x])=>x.series).filter(Boolean)).map(v=>opt(v,v,f.series)).join('')}</select><button data-mode></button><button data-notags>清除標籤</button></div><div class="tags" id="chips" style="margin-bottom:12px;max-height:150px;overflow:auto"></div>`;
  document.querySelector('[data-mode]').textContent=f.all?'符合所有標籤':'符合任一標籤';
  $('chips').innerHTML=all.map(t=>`<button data-chip="${esc(t)}" aria-pressed="${f.tags.includes(t)}">${esc(t)}</button>`).join('');
  const L=boxFind(),l=L.slice(0,blim);$('n').textContent=ready?`共 ${L.length} 架機體`:'正在讀取收藏';
- e.innerHTML=!ready?'':!A.length?'<h2>還沒有機體</h2><p>機體資料尚未載入。也可以選一個帳戶並加入截圖。</p>':!l.length?'<p>沒有符合的機體。試著取消部分標籤或更換帳戶。</p>':`<div class="grid">${l.map(([id,x])=>`<article class="card"><div class="top">${badge({id,name:x.name})}<div><h3>${esc(x.name)}</h3><small>${esc([x.rarity,x.role].filter(Boolean).join('・'))}<br>${esc(x.series||'')}</small></div></div><div class="body"><div class="tags">${x.tags.map(t=>`<button data-chip="${esc(t)}" aria-pressed="${f.tags.includes(t)}">${esc(t)}</button>`).join('')}</div><div class="own" role="group" aria-label="擁有的帳戶">${accts.map((a,i)=>`<button data-own="${i+1}" data-id="${esc(id)}" aria-pressed="${x.own[i+1]>0}" title="${esc(a)}" aria-label="${esc(a)}，${x.own[i+1]||0} 架">${i+1}</button>`).join('')}</div>${f.acct&&x.own[f.acct]>0?`<small>此帳戶有 ${x.own[f.acct]} 架</small>`:''}<button data-edit="${esc(id)}">編輯</button></div></article>`).join('')}</div>${L.length>blim?`<p><button data-bmore>顯示更多（還有 ${L.length-blim} 架）</button></p>`:''}`}
+ e.innerHTML=!ready?'':!A.length?'<h2>還沒有機體</h2><p>機體資料尚未載入。也可以選一個帳戶並加入截圖。</p>':!l.length?'<p>沒有符合的機體。試著取消部分標籤或更換帳戶。</p>':`<div class="grid">${l.map(([id,x])=>`<article class="card"><div class="top">${badge({id:'',name:x.name})}<div><h3>${esc(x.name)}</h3><small>${esc([x.rarity,x.role].filter(Boolean).join('・'))}<br>${esc(x.series||'')}</small></div></div><div class="body"><div class="tags">${x.tags.map(t=>`<button data-chip="${esc(t)}" aria-pressed="${f.tags.includes(t)}">${esc(t)}</button>`).join('')}</div><div class="own" role="group" aria-label="擁有的帳戶">${accts.map((a,i)=>`<button data-own="${i+1}" data-id="${esc(id)}" aria-pressed="${x.own[i+1]>0}" title="${esc(a)}" aria-label="${esc(a)}，${x.own[i+1]||0} 架">${i+1}</button>`).join('')}</div>${f.acct&&x.own[f.acct]>0?`<small>此帳戶有 ${x.own[f.acct]} 架</small>`:''}<button data-edit="${esc(id)}">編輯</button></div></article>`).join('')}</div>${L.length>blim?`<p><button data-bmore>顯示更多（還有 ${L.length-blim} 架）</button></p>`:''}`}
 function shrink(file){return createImageBitmap(file).then(b=>{const k=Math.min(1,1800/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise((y,n)=>c.toBlob(o=>o?y(o):n(Error()),'image/jpeg',.9))})}
 async function scan(files){files=[...files].filter(f=>f.type.startsWith('image/'));if(!files.length||busy||rev.length||!cf().acct||!sampler||!ready)return;
  stop=new AbortController;msg='';const got=new Map,bad=[];const names=uniq(boxAll().filter(([,x])=>x.rarity==='UR').map(([,x])=>x.name)).slice(0,1600),voc=uniq(Object.values(units).flatMap(x=>x.tags)).filter(t=>t!==NOTAG).slice(0,200);
@@ -214,7 +212,6 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='bq'){blim=60;c
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='acct'){if(rev.length||busy){t.value=cf().acct;msg='請先儲存或放棄目前的辨識結果，再切換帳戶。';$('msg').textContent=msg;return}cf().acct=+t.value;msg='';keep();box()}else if(['bown','bser','brar'].includes(t.id)){blim=60;cf()[{bown:'own',bser:'series',brar:'rar'}[t.id]]=t.value;keep();boxList()}else if(t.id==='pics')scan(t.files)});
 document.addEventListener('paste',e=>{if(tab==='box'&&e.clipboardData?.files.length){e.preventDefault();scan(e.clipboardData.files)}});
 async function loadCat(){try{const[u,m]=await Promise.all(['units.json','meta.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.json()})));
-  document.querySelector('header p').textContent=`${u.length} 台 UR 和 SSR 機體，用標籤篩選，分 11 個帳戶記錄收藏`;
   cat=u.map(([id,name,rarity,role,s,t,HP,EN,a,d,mo,mv])=>({id,kind:'units',name,series:m.series[s]||'其他',rarity,role,tags:t.map(i=>m.tags[i]||i),release:'',ability:'',stats:{HP,EN,攻擊:a,防禦:d,機動:mo,移動:mv}}));
   for(const c of cat){catIds.set(c.id,c);const k=norm(c.name);catName.set(k,[...(catName.get(k)||[]),c.id])}
   for(const k in mx)delete mx[k];if(!load('hi-db',null))db=base()}catch{msg='機體資料載入失敗，請重新整理。'}
