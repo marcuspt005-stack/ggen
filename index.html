@@ -36,7 +36,7 @@ label.ck{display:inline-flex;gap:6px;align-items:center;min-height:44px}label.ck
 @media(max-width:600px){table{font-size:14px}h1{font-size:28px}}
 </style></head><body>
 <header><div class="hd"><div><h1>機庫索引</h1><span id="scope"></span></div>
-<div><label>目前帳戶 <select id="acct" aria-label="目前帳戶"></select></label> <span class="pill" id="mode">連線中</span></div></div>
+<div><label hidden>目前帳戶 <select id="acct" aria-label="目前帳戶"></select></label> <a href="https://ggen-hangar-sync-marcus.kaspa111.chatgpt.site/#roster" style="color:white;font-weight:700">開啟雲端同步陣容</a> <span class="pill" id="mode">連線中</span></div></div>
 <nav id="nav" aria-label="主選單"></nav></header>
 <main id="main"><p>正在載入資料。</p></main>
 <dialog id="dlg" aria-label="詳細資料"></dialog>
@@ -58,7 +58,7 @@ const uniq=a=>[...new Set(a)],opt=(v,l,c)=>`<option value="${esc(v)}"${String(v)
 const starOf=(k,id,a)=>(S.stars[k+':'+id]||{})[a],boost=n=>n>0?1.2+.1*(n-1):1,starSel=(v,attrs)=>`<select ${attrs}>${opt('','未確認',v??'')}${Array.from({length:S.max_stars+1},(_,n)=>opt(n,n+' 星',v??'')).join('')}</select>`;
 const est=(x,n)=>Object.entries(x.stats).map(([k,v])=>[k,typeof v==='number'&&n>0&&!['移動','EN'].includes(k)?Math.round(v*boost(n)):v]);
 const key=(k,id)=>k+':'+id,ownOf=(k,id)=>S.own[key(k,id)]||{},tagsOf=(k,x)=>uniq([...x.tags,...(S.tags[key(k,x.id)]||[])]);
-async function api(path,body,signal){if(window.HangarStatic)return window.HangarStatic.request(path,body,byId);let r;try{r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal}:{signal})}catch(e){if(e.name==='AbortError')throw e;throw Error('連不到本機服務。請確認 server.py 仍在執行。')}
+async function api(path,body,signal){if(body&&path!=='/api/legacy'){location.assign('https://ggen-hangar-sync-marcus.kaspa111.chatgpt.site/?account='+(ui.acct||1)+'#roster');throw Error('請在雲端同步版修改陣容')}if(window.HangarStatic)return window.HangarStatic.request(path,body,byId);let r;try{r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal}:{signal})}catch(e){if(e.name==='AbortError')throw e;throw Error('連不到本機服務。請確認 server.py 仍在執行。')}
  let j={};try{j=await r.json()}catch{}if(!r.ok)throw Object.assign(Error(j.error||'發生錯誤 ('+r.status+')'),{code:j.code});return j}
 const refresh=async()=>{S=await api('/api/state')};
 function badge(x){if(x.portrait)return `<img class="entity-art" src="${esc(x.portrait)}" alt="${esc(x.name)}" loading="lazy" decoding="async">`;let h=7;for(const c of x.id+x.name)h=(h*31+c.charCodeAt(0))>>>0;const n=3+h%5,a=h%360,col=['#7c1c2c','#23a797','#c4546a','#33525c'][h%4];
@@ -77,7 +77,7 @@ function find(P){const f=F(),q=f.q.trim().toLowerCase();return P.filter(({k,x})=
 function listTab(){lim=60;const f=F(),R=isRoster(),a=ui.acct;
  if(R&&!a){$('main').innerHTML=`${banner()}<h2>陣容</h2><p>請先在右上角選一個帳戶，這裡會顯示該帳戶擁有的機體、駕駛員和支援人員。</p>`;return}
  const P=pool(),ser=uniq(P.flatMap(e=>e.x.series)).sort((a,b)=>a.localeCompare(b,'zh-Hant'));if(f.series&&!ser.includes(f.series))f.series='';
- $('main').innerHTML=`${banner()}${R?`<h2>「${esc(S.accounts[a-1])}」的陣容</h2><p class="mut">此帳戶共 ${pool().length} 項。已發布的家裡電腦陣容可用下方按鈕重新載入。</p><button data-published>重新載入已發布陣容</button><div class="bar" role="group" aria-label="顯示類別"><button data-rk="" aria-pressed="${!f.kind}">全部</button>${Object.entries(KINDS).map(([k,[n]])=>`<button data-rk="${k}" aria-pressed="${f.kind===k}">${n} ${cat[k].filter(x=>ownOf(k,x.id)[a]>0).length}</button>`).join('')}</div><p class="mut">要加入項目，按「手動加入」，或用「截圖匯入」。</p>`:`<p class="mut">這裡是完整圖鑑，不分帳戶。各帳戶擁有的項目在「陣容」分頁。公開版陣容僅儲存在目前瀏覽器，不跨裝置同步。</p>`}
+ $('main').innerHTML=`${banner()}${R?`<h2>「${esc(S.accounts[a-1])}」的陣容</h2><p class="mut">此帳戶共 ${pool().length} 項。已發布的家裡電腦陣容可用下方按鈕重新載入。</p><button data-published>重新載入已發布陣容</button><div class="bar" role="group" aria-label="顯示類別"><button data-rk="" aria-pressed="${!f.kind}">全部</button>${Object.entries(KINDS).map(([k,[n]])=>`<button data-rk="${k}" aria-pressed="${f.kind===k}">${n} ${cat[k].filter(x=>ownOf(k,x.id)[a]>0).length}</button>`).join('')}</div><p class="mut">要加入項目，按「手動加入」，或用「截圖匯入」。</p>`:`<p class="mut">這裡是完整圖鑑，不分帳戶。各帳戶擁有的項目在「陣容」分頁。公司和家裡共用的陣容，請按「陣容」進入雲端同步版。</p>`}
  <div class="bar"><input type="search" id="q" aria-label="搜尋" placeholder="搜尋名稱、型號或編號" value="${esc(f.q)}">
  ${R||tab==='pilot'?`<select id="rar" aria-label="稀有度">${opt('','所有稀有度',f.rar)}${RAR.map(r=>opt(r,'只看 '+r,f.rar)).join('')}</select>`:''}
  ${ser.length?`<select id="series" aria-label="作品">${opt('','所有作品',f.series)}${ser.map(s=>opt(s,s,f.series)).join('')}</select>`:''}
@@ -94,9 +94,9 @@ function detail(ref){const [k,id]=ref.split(':'),x=byId[k].get(id),o=ownOf(k,id)
  <div class="st" style="margin-bottom:10px">${Object.entries(x.stats).map(([s,v])=>`<span>${esc(s)} <b>${esc(v)}</b></span>`).join('')}</div>
  ${sn>0?`<p class="mut">「${esc(S.accounts[a-1])}」${sn} 星的估算能力（約 +${Math.round((boost(sn)-1)*100)}%，只是估算，不是遊戲內的實際數值）：</p><div class="st" style="margin-bottom:10px">${est(x,sn).map(([s,v])=>`<span>${esc(s)} <b>${esc(v)}</b></span>`).join('')}</div>`:''}<p class="mut">標籤：${esc(x.tags.join('、'))}</p>
  <p><a href="https://ggendb.up.railway.app/${SITE[k]}/${encodeURIComponent(id)}">在 GGen Eternal Database 查看能力和技能</a></p>
- <form id="ef" data-ref="${esc(ref)}" style="display:grid;gap:10px"><label>自訂標籤，用逗號分隔<br><input id="et" value="${esc(mine)}" style="width:100%"></label>
- ${a?`<label>「${esc(S.accounts[a-1])}」陣容中的持有數量（0 表示沒有）<br><input id="ec" type="number" min="0" max="99" value="${o[a]||0}"></label><label>星數<br>${starSel(sn,'id="es"')}</label>`:'<small>先在右上角選帳戶，才能把它加入該帳戶的陣容。</small>'}
- <p id="ee" role="alert" class="warn"></p><div class="bar"><button class="go">儲存</button><button type="button" data-close>關閉</button></div></form>`;$('dlg').showModal()}
+ <form id="ef" data-ref="${esc(ref)}" style="display:grid;gap:10px"><label>自訂標籤，用逗號分隔<br><input readonly id="et" value="${esc(mine)}" style="width:100%"></label>
+ ${a?`<label>「${esc(S.accounts[a-1])}」陣容中的持有數量（0 表示沒有）<br><input id="ec" type="number" min="0" max="99" value="${o[a]||0}"></label><label>星數<br>${starSel(sn,'id="es"')}</label>`:'<small>請開啟雲端同步版加入陣容或修改星數。</small>'}
+ <p id="ee" role="alert" class="warn"></p><div class="bar"><a class="go" href="https://ggen-hangar-sync-marcus.kaspa111.chatgpt.site/#roster" style="padding:8px 12px">前往同步版管理陣容</a><button type="button" data-close>關閉</button></div></form>`;$('dlg').showModal()}
 // ----- manual add from the roster -----
 const add={q:'',kind:'',note:''};
 function addDialog(){add.q='';add.note='';$('dlg').innerHTML=`<h2>手動加入「${esc(S.accounts[ui.acct-1])}」的陣容</h2><div class="bar"><input type="search" id="aq" aria-label="搜尋要加入的項目" placeholder="輸入名稱、型號或編號"><select id="ak" aria-label="加入類別">${opt('','所有類別',add.kind)}${Object.entries(KINDS).map(([k,[n]])=>opt(k,n,add.kind)).join('')}</select></div><p id="an" role="status" class="mut"></p><div id="al" style="max-height:50vh;overflow:auto"></div><p><button data-close>完成</button></p>`;addList();$('dlg').showModal();$('aq').focus()}
@@ -149,9 +149,9 @@ async function commit(){const items=scan.rows.filter(r=>r.on&&r.chosen).map(r=>(
 // ----- log -----
 function logTab(){const L=[...S.imports].reverse();$('main').innerHTML=`${banner()}<h2>匯入紀錄</h2>${S.archived?`<p class="mut">另有 ${S.archived} 筆舊版收藏（不在 UR 機體名單內）已封存保留。</p>`:''}${!L.length?'<p>還沒有匯入紀錄。到「截圖匯入」加入第一批。</p>':`<div class="scroll"><table><thead><tr><th>時間<th>帳戶<th>方式<th>結果<th></tr></thead><tbody>${L.map(i=>`<tr><td>${esc(new Date(i.at*1000).toLocaleString('zh-Hant'))}<td>${esc(S.accounts[i.acct-1])}<td>${i.policy==='clear'?'清空陣容':i.policy==='pilots'?'補原裝駕駛員':i.policy==='add'?'再加':'設定數量'}${i.mock?'（模擬）':''}<td>${i.policy==='clear'?'移除 '+i.summary.updated+' 項':`新增 ${i.summary.added}，更新 ${i.summary.updated}，略過 ${i.summary.skipped}`}<td>${i.undone?'已撤銷':`<button data-undo="${esc(i.job_id)}">撤銷</button>`}</tr>`).join('')}</tbody></table></div>`}`}
 // ----- shell -----
-function render(){tab=TABS[location.hash.slice(1)]?location.hash.slice(1):'unit';$('nav').innerHTML=Object.entries(TABS).map(([k,v])=>`<a href="#${k}"${k===tab?' aria-current="page"':''}>${v}</a>`).join('');
+function render(){tab=TABS[location.hash.slice(1)]?location.hash.slice(1):'unit';if(tab==='roster'||tab==='log'){location.replace('https://ggen-hangar-sync-marcus.kaspa111.chatgpt.site/?account='+(ui.acct||1)+'#'+tab);return}ui.acct=0;$('nav').innerHTML=Object.entries(TABS).map(([k,v])=>`<a href="#${k}"${k===tab?' aria-current="page"':''}>${v}</a>`).join('');
  $('acct').innerHTML=opt(0,'未選帳戶',ui.acct)+S.accounts.map((a,i)=>opt(i+1,`${i+1}. ${a}`,ui.acct)).join('');
- $('mode').textContent=window.HangarStatic?'公開版・陣容儲存於此瀏覽器':H.mock?'模擬辨識':!H.ready?'辨識未就緒':H.engine==='claude-code'?'Claude Code 辨識':'Claude API 辨識';
+ $('mode').textContent=window.HangarStatic?'公開圖鑑・陣容請使用同步版':H.mock?'模擬辨識':!H.ready?'辨識未就緒':H.engine==='claude-code'?'Claude Code 辨識':'Claude API 辨識';
  $('scope').textContent=`UR 機體 ${cat.unit.length} 台・UR/SSR 駕駛員 ${cat.pilot.length} 位・UR 支援人員 ${cat.supporter.length} 位`;
  (tab==='scan'?scanTab:tab==='log'?logTab:listTab)()}
 const fail=e=>{msg=e.message;render()};
