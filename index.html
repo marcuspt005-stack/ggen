@@ -40,7 +40,7 @@ label.ck{display:inline-flex;gap:6px;align-items:center;min-height:44px}label.ck
 <nav id="nav" aria-label="主選單"></nav></header>
 <main id="main"><p>正在載入資料。</p></main>
 <dialog id="dlg" aria-label="詳細資料"></dialog>
-<script src="static-store.js"></script>
+<script src="static-store.js?v=roster-2"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -51,7 +51,7 @@ const STATUS={matched:'已對應',first:'同名，已選第一個',ambiguous:'�
 const cat={unit:[],pilot:[],supporter:[]},byId={unit:new Map,pilot:new Map,supporter:new Map};
 let S={accounts:[],own:{},stars:{},max_stars:5,tags:{},imports:[],archived:0},H={},tab='unit',lim=60,msg='',legacy=null;
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const ui=Object.assign({acct:0,f:{}},lsGet('hangar-ui',{}));try{const t=sessionStorage.getItem('hangar-acct');if(t!=null)ui.acct=+t}catch{}const keep=()=>{lsSet('hangar-ui',ui);try{sessionStorage.setItem('hangar-acct',ui.acct)}catch{}};keep();
+const ui=Object.assign({acct:0,f:{}},lsGet('hangar-ui',{}));try{const t=sessionStorage.getItem('hangar-acct');if(t!=null)ui.acct=+t}catch{}const requestedAccount=new URLSearchParams(location.search).get('account');if(requestedAccount&&Number.isInteger(+requestedAccount)&&+requestedAccount>=1&&+requestedAccount<=12)ui.acct=+requestedAccount;const keep=()=>{lsSet('hangar-ui',ui);try{sessionStorage.setItem('hangar-acct',ui.acct)}catch{}};keep();
 const F=()=>ui.f[tab]??={q:'',rar:'',series:'',tags:[],all:true,kind:''};
 const scan={gold:0,kinds:['unit','pilot','supporter'],busy:'',withPilot:true,failed:[],rows:[],files:[],job:'',mock:false,policy:'set',done:null,err:'',stop:null};
 const uniq=a=>[...new Set(a)],opt=(v,l,c)=>`<option value="${esc(v)}"${String(v)===String(c)?' selected':''}>${esc(l)}</option>`;
@@ -77,7 +77,7 @@ function find(P){const f=F(),q=f.q.trim().toLowerCase();return P.filter(({k,x})=
 function listTab(){lim=60;const f=F(),R=isRoster(),a=ui.acct;
  if(R&&!a){$('main').innerHTML=`${banner()}<h2>陣容</h2><p>請先在右上角選一個帳戶，這裡會顯示該帳戶擁有的機體、駕駛員和支援人員。</p>`;return}
  const P=pool(),ser=uniq(P.flatMap(e=>e.x.series)).sort((a,b)=>a.localeCompare(b,'zh-Hant'));if(f.series&&!ser.includes(f.series))f.series='';
- $('main').innerHTML=`${banner()}${R?`<h2>「${esc(S.accounts[a-1])}」的陣容</h2><div class="bar" role="group" aria-label="顯示類別"><button data-rk="" aria-pressed="${!f.kind}">全部</button>${Object.entries(KINDS).map(([k,[n]])=>`<button data-rk="${k}" aria-pressed="${f.kind===k}">${n} ${cat[k].filter(x=>ownOf(k,x.id)[a]>0).length}</button>`).join('')}</div><p class="mut">要加入項目，按「手動加入」，或用「截圖匯入」。</p>`:`<p class="mut">這裡是完整圖鑑，不分帳戶。各帳戶擁有的項目在「陣容」分頁。公開版陣容僅儲存在目前瀏覽器，不跨裝置同步。</p>`}
+ $('main').innerHTML=`${banner()}${R?`<h2>「${esc(S.accounts[a-1])}」的陣容</h2><p class="mut">此帳戶共 ${pool().length} 項。已發布的家裡電腦陣容可用下方按鈕重新載入。</p><button data-published>重新載入已發布陣容</button><div class="bar" role="group" aria-label="顯示類別"><button data-rk="" aria-pressed="${!f.kind}">全部</button>${Object.entries(KINDS).map(([k,[n]])=>`<button data-rk="${k}" aria-pressed="${f.kind===k}">${n} ${cat[k].filter(x=>ownOf(k,x.id)[a]>0).length}</button>`).join('')}</div><p class="mut">要加入項目，按「手動加入」，或用「截圖匯入」。</p>`:`<p class="mut">這裡是完整圖鑑，不分帳戶。各帳戶擁有的項目在「陣容」分頁。公開版陣容僅儲存在目前瀏覽器，不跨裝置同步。</p>`}
  <div class="bar"><input type="search" id="q" aria-label="搜尋" placeholder="搜尋名稱、型號或編號" value="${esc(f.q)}">
  ${R||tab==='pilot'?`<select id="rar" aria-label="稀有度">${opt('','所有稀有度',f.rar)}${RAR.map(r=>opt(r,'只看 '+r,f.rar)).join('')}</select>`:''}
  ${ser.length?`<select id="series" aria-label="作品">${opt('','所有作品',f.series)}${ser.map(s=>opt(s,s,f.series)).join('')}</select>`:''}
@@ -156,7 +156,7 @@ function render(){tab=TABS[location.hash.slice(1)]?location.hash.slice(1):'unit'
  (tab==='scan'?scanTab:tab==='log'?logTab:listTab)()}
 const fail=e=>{msg=e.message;render()};
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,f=KINDS[tab]||tab==='roster'?F():null;
- try{if('retry'in d)runScan(scan.failed,true);else if('chip'in d){lim=60;f.tags=f.tags.includes(d.chip)?f.tags.filter(t=>t!==d.chip):[...f.tags,d.chip];keep();list()}
+ try{if('published'in d){await api('/api/published/restore',{acct:ui.acct});await refresh();msg='已載入這個帳戶的公開陣容；原有瀏覽器資料已備份。';render()}else if('retry'in d)runScan(scan.failed,true);else if('chip'in d){lim=60;f.tags=f.tags.includes(d.chip)?f.tags.filter(t=>t!==d.chip):[...f.tags,d.chip];keep();list()}
  else if('mode'in d){f.all=!f.all;keep();list()}else if('notags'in d){f.tags=[];keep();list()}else if('more'in d){lim+=60;list()}
  else if('rk'in d){f.kind=d.rk;keep();listTab()}else if('add'in d)addDialog();else if('addone'in d){b.disabled=true;try{await addOne(d.addone)}catch(x){b.disabled=false;$('an').textContent='加入失敗：'+x.message}}
  else if('fillpilots'in d){b.disabled=true;const r=await addPilots(ui.acct,missingPilots(ui.acct));await refresh();msg=`已加入 ${r.summary.added} 位原裝駕駛員。可以在「匯入紀錄」撤銷。`;render()}

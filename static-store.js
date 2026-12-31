@@ -32,6 +32,15 @@
   const entity=(kind,id)=>{if(!catalog[kind]?.has(id))throw Error('找不到圖鑑項目');return kind+':'+id};
   const account=()=>{if(!Number.isInteger(+a)||+a<1||+a>s.accounts.length)throw Error('請先選擇帳戶')};
   const pilot=key=>{const [kind,id]=key.split(':');const p=kind==='unit'&&catalog.unit.get(id)?.pilot;return p&&catalog.pilot.has(p)?'pilot:'+p:null};
+  if(path==='/api/published/restore'){
+   account();const response=await fetch('data/roster.json',{cache:'no-cache'});if(!response.ok)throw Error('無法載入已發布陣容');const seed=await response.json();
+   localStorage.setItem(STORAGE+'-backup-'+Date.now(),JSON.stringify(s));
+   for(const field of ['own','stars']){
+    for(const row of Object.values(s[field]))delete row[a];
+    for(const [key,row] of Object.entries(seed[field]||{}))if(row[a]!=null)(s[field][key]??={})[a]=row[a];
+   }
+   s.accounts[+a-1]=seed.accounts[+a-1];save(s);return {ok:true};
+  }
   if(path==='/api/health')return {ready:false,engine:'static',sdk:false,sdk_help:'AI 截圖辨識請使用本機版'};
   if(path==='/api/state')return clone(s);
   if(path==='/api/legacy')return {fit:0,archive:0}; // Old storage remains intact.
