@@ -9,7 +9,25 @@
   if(n){(s.own[k]??={})[a]=n}else{delete(s.own[k]||{})[a];delete(s.stars[k]||{})[a]}
   if(star!==undefined){if(star===null)delete(s.stars[k]||{})[a];else(s.stars[k]??={})[a]=star}
  }
+
+ // Initialize the published roster once, preserving edits already made in this browser.
+ const ready=(async()=>{
+  const response=await fetch('data/roster.json',{cache:'no-cache'});
+  if(!response.ok)throw Error('無法載入已發布陣容，請重新整理');
+  const seed=await response.json(),current=load();
+  if(current.publishedVersion===seed.version)return;
+  for(const field of ['own','stars','tags']){
+   const combined=clone(seed[field]||{});
+   for(const [key,value] of Object.entries(current[field]||{})){
+    combined[key]=field==='tags'?[...new Set([...(combined[key]||[]),...value])]:{...(combined[key]||{}),...value};
+   }
+   current[field]=combined;
+  }
+  current.accounts=seed.accounts.map((name,i)=>current.accounts[i]&&current.accounts[i]!=='帳戶 '+(i+1)?current.accounts[i]:name);
+  current.publishedVersion=seed.version;save(current);
+ })();
  window.HangarStatic={async request(path,b={},catalog){
+  await ready;
   const s=load(),a=String(b.acct),k=b.kind+':'+b.id;
   const entity=(kind,id)=>{if(!catalog[kind]?.has(id))throw Error('找不到圖鑑項目');return kind+':'+id};
   const account=()=>{if(!Number.isInteger(+a)||+a<1||+a>s.accounts.length)throw Error('請先選擇帳戶')};
