@@ -156,7 +156,7 @@ function render(){tab=TABS[location.hash.slice(1)]?location.hash.slice(1):'unit'
  (tab==='scan'?scanTab:tab==='log'?logTab:listTab)()}
 const fail=e=>{msg=e.message;render()};
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,f=KINDS[tab]||tab==='roster'?F():null;
- try{if('published'in d){await api('/api/published/restore',{acct:ui.acct});await refresh();msg='已載入這個帳戶的公開陣容；原有瀏覽器資料已備份。';render()}else if('retry'in d)runScan(scan.failed,true);else if('chip'in d){lim=60;f.tags=f.tags.includes(d.chip)?f.tags.filter(t=>t!==d.chip):[...f.tags,d.chip];keep();list()}
+ try{if('published'in d){await api('/api/published/restore',{acct:ui.acct});ui.f.roster={q:'',rar:'',series:'',tags:[],all:true,kind:''};keep();await refresh();msg='已載入這個帳戶的公開陣容；原有瀏覽器資料已備份。';render()}else if('retry'in d)runScan(scan.failed,true);else if('chip'in d){lim=60;f.tags=f.tags.includes(d.chip)?f.tags.filter(t=>t!==d.chip):[...f.tags,d.chip];keep();list()}
  else if('mode'in d){f.all=!f.all;keep();list()}else if('notags'in d){f.tags=[];keep();list()}else if('more'in d){lim+=60;list()}
  else if('rk'in d){f.kind=d.rk;keep();listTab()}else if('add'in d)addDialog();else if('addone'in d){b.disabled=true;try{await addOne(d.addone)}catch(x){b.disabled=false;$('an').textContent='加入失敗：'+x.message}}
  else if('fillpilots'in d){b.disabled=true;const r=await addPilots(ui.acct,missingPilots(ui.acct));await refresh();msg=`已加入 ${r.summary.added} 位原裝駕駛員。可以在「匯入紀錄」撤銷。`;render()}
